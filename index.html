@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NTERG · National Trade & Energy Risk Grid · Government of India</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg0:#020509;--bg1:#060b12;--bg2:#0a1220;--bg3:#0f1a2e;--bg4:#141f35;
+  --border:rgba(255,255,255,0.06);--border-hi:rgba(0,200,255,0.2);
+  --accent:#00c8ff;--accent2:#ff6b35;--accent3:#39ff14;--gold:#ffd700;
+  --crit:#ef4444;--high:#f97316;--med:#eab308;--low:#22c55e;
+  --text:#dde6f0;--text-dim:#4a5a6e;--text-mid:#7a90a8;
+  --mono:'Share Tech Mono',monospace;--ui:'Exo 2',sans-serif;--display:'Rajdhani',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg0);color:var(--text);font-family:var(--ui);overflow:hidden}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:var(--bg1)}
+::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:2px}
+
+/* SCANLINES */
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,200,255,0.012) 3px,rgba(0,200,255,0.012) 4px);pointer-events:none;z-index:9999}
+
+/* ANIMATIONS */
+@keyframes ping{75%,100%{transform:scale(2.5);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slideRight{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes fadeUp{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes gaugeAnim{from{stroke-dashoffset:565}to{}}
+@keyframes countAnim{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes borderGlow{0%,100%{box-shadow:0 0 0 rgba(0,200,255,0)}50%{box-shadow:0 0 15px rgba(0,200,255,0.15)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+
+/* LAYOUT */
+#shell{display:flex;height:100vh;overflow:hidden}
+nav{width:200px;background:var(--bg1);border-right:1px solid var(--border-hi);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+#main-content{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* NAV */
+.nav-logo{padding:14px 14px 10px;border-bottom:1px solid var(--border)}
+.nav-logo-icon{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#FF6B35,#FF9A3C);display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:6px}
+.nav-logo-title{font-family:var(--display);font-size:14px;font-weight:700;color:#fff;letter-spacing:.5px}
+.nav-logo-sub{font-family:var(--mono);font-size:7px;color:var(--text-dim);letter-spacing:1.5px;margin-top:1px}
+.nav-tagline{font-family:var(--mono);font-size:7px;color:var(--accent);letter-spacing:1px;margin-top:4px;opacity:.7}
+nav ul{list-style:none;padding:10px 0;flex:1;overflow-y:auto}
+nav ul li a{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 14px;font-size:11px;font-weight:600;color:var(--text-mid);
+  text-decoration:none;letter-spacing:.3px;transition:all .2s;border-left:2px solid transparent;
+  cursor:pointer;
+}
+nav ul li a:hover{color:var(--text);background:rgba(255,255,255,0.04);border-left-color:rgba(0,200,255,0.3)}
+nav ul li a.active{color:var(--accent);background:rgba(0,200,255,0.06);border-left-color:var(--accent)}
+nav ul li a .nav-icon{font-size:13px;width:16px;text-align:center}
+.nav-section{font-family:var(--mono);font-size:7px;letter-spacing:2px;color:var(--text-dim);padding:10px 14px 4px;text-transform:uppercase}
+.nav-bottom{padding:10px 14px;border-top:1px solid var(--border)}
+.nav-status{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:8px;color:var(--low)}
+.dot-wrap{position:relative;width:7px;height:7px;flex-shrink:0}
+.dot-wrap span:first-child{position:absolute;inset:0;border-radius:50%;background:currentColor;animation:ping 1.5s infinite;opacity:.7}
+.dot-wrap span:last-child{position:absolute;inset:0;border-radius:50%;background:currentColor}
+
+/* HEADER */
+#topbar{background:var(--bg1);border-bottom:1px solid var(--border-hi);padding:0 20px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;position:relative}
+#topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.3}
+.tb-left{display:flex;align-items:center;gap:14px}
+.tb-page-title{font-family:var(--display);font-size:16px;font-weight:700;color:#fff;letter-spacing:.5px}
+.tb-page-sub{font-family:var(--mono);font-size:8px;color:var(--text-dim);letter-spacing:1px;margin-top:1px}
+.tb-right{display:flex;align-items:center;gap:12px}
+.live-badge{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:4px;background:rgba(57,255,20,0.08);border:1px solid rgba(57,255,20,0.2)}
+.live-badge .dot-wrap{color:var(--accent3)}
+.live-badge span{font-family:var(--mono);font-size:9px;color:var(--accent3);letter-spacing:1px}
+#nat-pill{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:5px;border:1px solid;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.5px;transition:all .5s}
+#clock-el{font-family:var(--mono);font-size:11px;color:var(--text-dim)}
+#ai-main-btn{background:linear-gradient(135deg,rgba(0,200,255,0.12),rgba(0,200,255,0.04));border:1px solid rgba(0,200,255,0.3);border-radius:5px;color:var(--accent);font-family:var(--mono);font-size:9px;padding:5px 12px;cursor:pointer;letter-spacing:.5px;transition:all .2s}
+#ai-main-btn:hover{background:rgba(0,200,255,0.18);box-shadow:0 0 12px rgba(0,200,255,0.2)}
+
+/* TICKER */
+.ticker-bar{background:rgba(0,200,255,0.04);border-bottom:1px solid var(--border);height:26px;display:flex;align-items:center;flex-shrink:0}
+.ticker-lbl{background:var(--accent);color:#000;font-family:var(--mono);font-size:8px;font-weight:700;letter-spacing:2px;padding:0 10px;height:100%;display:flex;align-items:center;flex-shrink:0}
+.ticker-inner{overflow:hidden;flex:1}
+.ticker-track{display:inline-flex;white-space:nowrap;animation:ticker 50s linear infinite}
+.ticker-item{font-family:var(--mono);font-size:9px;padding:0 22px;border-right:1px solid var(--border);display:inline-flex;align-items:center;gap:5px}
+
+/* PAGES */
+.page{display:none;flex:1;overflow-y:auto;animation:fadeUp .3s ease}
+.page.active{display:block}
+.pg-grid{padding:16px;display:grid;gap:12px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px;transition:border-color .3s}
+.card:hover{border-color:rgba(0,200,255,0.15)}
+.card-title{font-family:var(--mono);font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card-title::after{content:'';flex:1;height:1px;background:rgba(0,200,255,0.1)}
+
+/* RISK GAUGE */
+.gauge-wrap{position:relative;width:180px;height:180px;margin:0 auto}
+.gauge-wrap svg{width:100%;height:100%}
+.gauge-bg{fill:none;stroke:rgba(255,255,255,0.06);stroke-width:14;stroke-linecap:round}
+.gauge-fill{fill:none;stroke-width:14;stroke-linecap:round;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1),stroke .5s}
+.gauge-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge-score{font-family:var(--mono);font-size:38px;font-weight:700;line-height:1;transition:all .5s}
+.gauge-sub{font-family:var(--mono);font-size:9px;letter-spacing:1px;margin-top:3px}
+.gauge-grade{font-family:var(--display);font-size:14px;font-weight:700;margin-top:2px;letter-spacing:1px}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;transition:all .2s}
+.kpi-card:hover{border-color:rgba(0,200,255,0.2);transform:translateY(-1px)}
+.kpi-lbl{font-family:var(--mono);font-size:7px;letter-spacing:1.5px;color:var(--text-dim);text-transform:uppercase;margin-bottom:5px}
+.kpi-val{font-family:var(--mono);font-size:22px;font-weight:700;color:#fff;line-height:1;letter-spacing:-0.5px}
+.kpi-sub{display:flex;align-items:center;gap:6px;margin-top:4px}
+.kpi-desc{font-size:9px;color:var(--text-dim)}
+.kpi-delta{font-family:var(--mono);font-size:9px;font-weight:700}
+.kpi-delta.up{color:var(--crit)}.kpi-delta.dn{color:var(--low)}.kpi-delta.neu{color:var(--accent)}
+.sparkline{display:flex;align-items:flex-end;gap:2px;height:24px;margin-top:6px}
+.spark-bar{width:6px;border-radius:1px;transition:height .5s}
+
+/* BADGES */
+.badge{padding:2px 6px;border-radius:3px;font-family:var(--mono);font-size:8px;font-weight:700;letter-spacing:.5px;border:1px solid;display:inline-block}
+.badge.crit{background:rgba(239,68,68,.1);border-color:var(--crit);color:#fca5a5}
+.badge.high{background:rgba(249,115,22,.1);border-color:var(--high);color:#fdba74}
+.badge.med{background:rgba(234,179,8,.1);border-color:var(--med);color:#fde047}
+.badge.low{background:rgba(34,197,94,.1);border-color:var(--low);color:#86efac}
+
+/* PROGRESS BAR */
+.prog-row{margin-bottom:9px}
+.prog-hd{display:flex;justify-content:space-between;margin-bottom:3px}
+.prog-name{font-size:11px;color:var(--text)}
+.prog-val{font-family:var(--mono);font-size:10px}
+.prog-track{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:11px}
+.data-table th{font-family:var(--mono);font-size:8px;letter-spacing:1px;color:var(--text-dim);text-align:left;padding:6px 10px;border-bottom:1px solid var(--border);text-transform:uppercase}
+.data-table td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.03);color:var(--text);transition:background .15s}
+.data-table tr:hover td{background:rgba(255,255,255,0.03)}
+
+/* ALERT ITEMS */
+.alert-item{display:flex;gap:10px;padding:10px;border-radius:7px;margin-bottom:7px;border:1px solid;transition:all .2s;animation:fadeUp .4s ease}
+.alert-item:hover{transform:translateX(2px)}
+.alert-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.alert-body{flex:1}
+.alert-meta{display:flex;gap:6px;align-items:center;margin-bottom:4px;flex-wrap:wrap}
+.alert-txt{font-size:11px;color:var(--text);line-height:1.5}
+.alert-time{font-family:var(--mono);font-size:8px;color:var(--text-dim)}
+
+/* DONUT */
+.donut-wrap{position:relative;width:140px;height:140px}
+.donut-wrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-pct{font-family:var(--mono);font-size:20px;font-weight:700}
+.donut-lbl{font-family:var(--mono);font-size:7px;color:var(--text-dim);letter-spacing:1px}
+
+/* SCENARIO SIMULATOR */
+.sim-input{width:100%;background:var(--bg4);border:1px solid var(--border-hi);border-radius:6px;padding:6px 10px;color:#fff;font-family:var(--mono);font-size:12px;appearance:none;outline:none;transition:border-color .2s}
+.sim-input:focus{border-color:var(--accent);box-shadow:0 0 8px rgba(0,200,255,0.15)}
+.sim-label{font-family:var(--mono);font-size:9px;letter-spacing:1px;color:var(--text-mid);margin-bottom:4px;display:block}
+.slider-val{font-family:var(--mono);font-size:11px;color:var(--accent);text-align:right;margin-bottom:4px}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:2px;background:var(--bg4);outline:none;border:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 0 6px rgba(0,200,255,0.4)}
+.impact-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;text-align:center}
+.impact-val{font-family:var(--mono);font-size:24px;font-weight:700;margin:4px 0}
+.impact-lbl{font-family:var(--mono);font-size:8px;color:var(--text-dim);letter-spacing:1px}
+.scenario-btn{background:var(--bg4);border:1px solid var(--border-hi);border-radius:6px;padding:7px 12px;color:var(--text-mid);font-family:var(--mono);font-size:9px;cursor:pointer;transition:all .2s;letter-spacing:.5px}
+.scenario-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,200,255,0.06)}
+.scenario-btn.active-scen{background:rgba(0,200,255,0.1);border-color:var(--accent);color:var(--accent)}
+
+/* TOAST */
+#toast{position:fixed;top:65px;right:12px;z-index:1000;max-width:320px;display:none}
+#toast.show{display:block;animation:slideRight .4s ease}
+.toast-box{background:var(--bg1);border:1px solid;border-radius:9px;padding:11px 14px}
+.toast-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.toast-lbl{font-family:var(--mono);font-size:8px;font-weight:700;letter-spacing:1px}
+
+/* AI MODAL */
+#ai-modal{position:fixed;inset:0;background:rgba(0,0,0,0.9);backdrop-filter:blur(12px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+#ai-modal.open{display:flex}
+.ai-box{background:var(--bg1);border:1px solid rgba(0,200,255,0.25);border-radius:12px;width:100%;max-width:720px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 0 80px rgba(0,200,255,0.12)}
+.ai-head{background:rgba(0,200,255,0.05);border-bottom:1px solid rgba(0,200,255,0.15);padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.ai-title{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px}
+.ai-meta{font-family:var(--mono);font-size:8px;color:var(--text-dim);margin-top:2px}
+.ai-close{background:rgba(255,255,255,0.06);border:none;color:var(--text-dim);width:26px;height:26px;border-radius:5px;cursor:pointer;font-size:13px}
+.ai-close:hover{background:rgba(255,255,255,0.12);color:#fff}
+.ai-body{flex:1;overflow-y:auto;padding:22px}
+#ai-out{font-family:var(--mono);font-size:11px;line-height:1.9;color:#cdd6e0;white-space:pre-wrap}
+.ai-loading{text-align:center;padding:40px}
+.ai-spinner{font-size:26px;display:inline-block;animation:spin 1s linear infinite;color:var(--accent)}
+
+/* RING */
+.ring-svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke-width:5}
+.ring-fill{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+
+/* WORLD MAP placeholder */
+.world-placeholder{background:var(--bg3);border:1px dashed rgba(0,200,255,0.15);border-radius:8px;height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--text-dim)}
+.world-placeholder .wicon{font-size:32px;opacity:.4}
+.world-placeholder span{font-family:var(--mono);font-size:9px;letter-spacing:1px}
+
+/* WATERFALL */
+.waterfall{display:flex;flex-direction:column;gap:6px}
+.wf-row{display:flex;align-items:center;gap:8px}
+.wf-lbl{font-size:10px;color:var(--text-mid);width:130px;flex-shrink:0;text-align:right}
+.wf-bar-wrap{flex:1;height:20px;position:relative}
+.wf-bar{height:100%;border-radius:3px;display:flex;align-items:center;padding:0 6px;font-family:var(--mono);font-size:9px;white-space:nowrap;transition:width 1s ease}
+
+/* PROGRESS CIRCLE */
+.pc-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pc-val{font-family:var(--mono);font-size:16px;font-weight:700}
+.pc-lbl{font-family:var(--mono);font-size:7px;color:var(--text-dim);letter-spacing:1px;text-align:center}
+</style>
+</head>
+<body>
+<div id="shell">
+
+<!-- SIDEBAR NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🇮🇳</div>
+    <div class="nav-logo-title">NTERG</div>
+    <div class="nav-logo-sub">MINISTRY OF COMMERCE</div>
+    <div class="nav-tagline">Predict. Protect. Pivot.</div>
+  </div>
+  <ul>
+    <li class="nav-section">Command</li>
+    <li><a class="active" onclick="nav('home')"><span class="nav-icon">🏠</span>Home</a></li>
+    <li class="nav-section">Intelligence</li>
+    <li><a onclick="nav('risk')"><span class="nav-icon">📊</span>Risk Dashboard</a></li>
+    <li><a onclick="nav('energy')"><span class="nav-icon">⛽</span>Energy Security</a></li>
+    <li><a onclick="nav('export')"><span class="nav-icon">📦</span>Export Intelligence</a></li>
+    <li><a onclick="nav('alerts')"><span class="nav-icon">🌍</span>Geo Alerts</a></li>
+    <li class="nav-section">Analysis</li>
+    <li><a onclick="nav('scenario')"><span class="nav-icon">🎯</span>Scenario Simulator</a></li>
+    <li><a onclick="nav('policy')"><span class="nav-icon">🧭</span>Policy Response</a></li>
+    <li><a onclick="nav('msme')"><span class="nav-icon">🧵</span>MSME Advisory</a></li>
+    <li class="nav-section">System</li>
+    <li><a onclick="nav('data')"><span class="nav-icon">📚</span>Data & Methodology</a></li>
+    <li><a onclick="nav('admin')"><span class="nav-icon">🔐</span>Admin Console</a></li>
+  </ul>
+  <div class="nav-bottom">
+    <div class="nav-status">
+      <div class="dot-wrap"><span></span><span></span></div>
+      System Operational
+    </div>
+    <div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);margin-top:4px">v2.1 · BUILD 20260223</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main-content">
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="tb-left">
+      <div>
+        <div class="tb-page-title" id="page-title">Executive Command View</div>
+        <div class="tb-page-sub" id="page-sub">NATIONAL TRADE & ENERGY RISK GRID · REAL-TIME INTELLIGENCE</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="live-badge"><div class="dot-wrap"><span></span><span></span></div><span>LIVE</span></div>
+      <div id="nat-pill">
+        <div class="dot-wrap" id="np-dot"><span></span><span></span></div>
+        <span id="np-text">RISK: —</span>
+      </div>
+      <div id="clock-el">00:00:00 IST</div>
+      <button id="ai-main-btn" onclick="openAI()">◈ AI BRIEFING</button>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker-bar">
+    <div class="ticker-lbl">▶ ALERTS</div>
+    <div class="ticker-inner"><div class="ticker-track" id="ticker"></div></div>
+  </div>
+
+  <!-- PAGES CONTAINER -->
+  <div style="flex:1;overflow:hidden;display:flex;flex-direction:column">
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 1 · HOME
+═══════════════════════════════════════════════ -->
+<div id="pg-home" class="page active">
+<div class="pg-grid" style="grid-template-columns:220px 1fr 1fr;grid-template-rows:auto auto">
+
+  <!-- GAUGE -->
+  <div class="card" style="grid-row:1/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+    <div style="font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--accent);text-align:center">NATIONAL RISK INDEX</div>
+    <div class="gauge-wrap">
+      <svg viewBox="0 0 180 180">
+        <circle class="gauge-bg" cx="90" cy="90" r="70" stroke-dasharray="440" stroke-dashoffset="110"/>
+        <circle class="gauge-fill" id="gauge-arc" cx="90" cy="90" r="70" stroke-dasharray="440" stroke-dashoffset="440" transform="rotate(-200 90 90)"/>
+      </svg>
+      <div class="gauge-label">
+        <div class="gauge-score" id="g-score">—</div>
+        <div class="gauge-sub" id="g-sub" style="color:var(--text-dim)">out of 100</div>
+        <div class="gauge-grade" id="g-grade">—</div>
+      </div>
+    </div>
+    <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      <div style="background:var(--bg3);border-radius:6px;padding:7px;text-align:center">
+        <div style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--crit)" id="h-crit">2</div>
+        <div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);letter-spacing:1px">CRITICAL</div>
+      </div>
+      <div style="background:var(--bg3);border-radius:6px;padding:7px;text-align:center">
+        <div style="font-family:var(--mono);font-size:16px;font-weight:700;color:var(--high)" id="h-high">4</div>
+        <div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);letter-spacing:1px">HIGH</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP KPIs -->
+  <div class="card" style="grid-column:2/4">
+    <div class="card-title">🔑 Core Risk Indicators</div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-lbl">Merch. Deficit</div>
+        <div class="kpi-val">$34.7B</div>
+        <div class="kpi-sub"><span class="kpi-desc">Jan 2026</span><span class="kpi-delta up">▲ +47.9%</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Russia Energy</div>
+        <div class="kpi-val" id="h-russia-pct">38%</div>
+        <div class="kpi-sub"><span class="kpi-desc">crude imports</span><span class="kpi-delta up">▲ +3.2pp</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">US Tariff Exposure</div>
+        <div class="kpi-val">$13.2B</div>
+        <div class="kpi-sub"><span class="kpi-desc">exports at risk</span><span class="kpi-delta up">⚠ Review</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Energy Sec. Score</div>
+        <div class="kpi-val" id="h-ess">42</div>
+        <div class="kpi-sub"><span class="kpi-desc">out of 100</span><span class="kpi-delta up">▼ Low</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">EU FTA Coverage</div>
+        <div class="kpi-val">€180B</div>
+        <div class="kpi-sub"><span class="kpi-desc">annual trade</span><span class="kpi-delta dn">✓ Active</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-lbl">Active Alerts</div>
+        <div class="kpi-val" id="h-alerts">9</div>
+        <div class="kpi-sub"><span class="kpi-desc">live signals</span><span class="kpi-delta up" id="h-crit-lbl">2 CRITICAL</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP RISKS -->
+  <div class="card">
+    <div class="card-title">⚠ Top 5 Emerging Risks</div>
+    <div id="top-risks-list"></div>
+  </div>
+
+  <!-- QUICK SCENARIOS -->
+  <div class="card">
+    <div class="card-title">🎯 Quick Scenario Buttons</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+      <button class="scenario-btn" onclick="nav('scenario');loadScenario('russia')">⛽ Russia Shock</button>
+      <button class="scenario-btn" onclick="nav('scenario');loadScenario('us')">🇺🇸 US Tariff Spike</button>
+      <button class="scenario-btn" onclick="nav('scenario');loadScenario('redsea')">🚢 Red Sea Crisis</button>
+      <button class="scenario-btn" onclick="nav('scenario');loadScenario('recession')">📉 Global Recession</button>
+    </div>
+    <div style="margin-top:14px">
+      <div class="card-title">📈 Import Concentration (HHI)</div>
+      <div style="font-family:var(--mono);font-size:28px;font-weight:700;color:var(--high)">0.18</div>
+      <div style="font-size:10px;color:var(--text-dim);margin-top:2px">Moderately concentrated · Threshold: &gt;0.25 = HIGH RISK</div>
+      <div style="margin-top:8px">
+        <div class="prog-track"><div class="prog-fill" style="width:72%;background:linear-gradient(90deg,var(--low),var(--high))"></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 2 · RISK DASHBOARD
+═══════════════════════════════════════════════ -->
+<div id="pg-risk" class="page">
+<div class="pg-grid" style="grid-template-columns:1fr 1fr 1fr">
+
+  <div class="card">
+    <div class="card-title">📊 Import Dependency Index</div>
+    <div style="font-family:var(--mono);font-size:34px;font-weight:700;color:var(--high)">0.18</div>
+    <div style="font-size:9px;color:var(--text-dim);margin-bottom:10px">Herfindahl Concentration (0=diverse, 1=monopoly)</div>
+    <div id="dep-bars"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ Tariff Vulnerability Index</div>
+    <div style="font-family:var(--mono);font-size:34px;font-weight:700;color:var(--crit)">68</div>
+    <div style="font-size:9px;color:var(--text-dim);margin-bottom:10px">Composite score — sectors weighted by export value</div>
+    <div id="tariff-vuln"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔗 Supply Chain Stress Index</div>
+    <div style="font-family:var(--mono);font-size:34px;font-weight:700;color:var(--med)">54</div>
+    <div style="font-size:9px;color:var(--text-dim);margin-bottom:10px">Based on freight, delays, inventory buffers</div>
+    <div id="scsi"></div>
+  </div>
+
+  <div class="card" style="grid-column:1/3">
+    <div class="card-title">📉 12-Month Risk Trend</div>
+    <div id="risk-trend-chart" style="height:100px;display:flex;align-items:flex-end;gap:4px"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:4px">
+      <span style="font-family:var(--mono);font-size:7px;color:var(--text-dim)">Feb'25</span>
+      <span style="font-family:var(--mono);font-size:7px;color:var(--text-dim)">Aug'25</span>
+      <span style="font-family:var(--mono);font-size:7px;color:var(--accent)">Feb'26</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌡 Energy Security Score</div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="position:relative;width:90px;height:90px">
+        <svg width="90" height="90" style="transform:rotate(-90deg)">
+          <circle fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="8" cx="45" cy="45" r="36"/>
+          <circle fill="none" stroke="var(--high)" stroke-width="8" stroke-linecap="round" cx="45" cy="45" r="36"
+            stroke-dasharray="226" stroke-dashoffset="131" id="ess-ring"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:18px;font-weight:700;color:var(--high)">42</div>
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--text-mid);line-height:1.6">
+          <div>Supply diversity: <span style="color:var(--high)">LOW</span></div>
+          <div>Reserve cover: <span style="color:var(--med)">18 days</span></div>
+          <div>Price risk: <span style="color:var(--crit)">HIGH</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="grid-column:1/4">
+    <div class="card-title">🗺 Country Risk Heatmap</div>
+    <table class="data-table">
+      <thead><tr>
+        <th>Partner</th><th>Trade Vol</th><th>Dependency</th><th>Political Risk</th><th>Sanction Risk</th><th>Overall</th>
+      </tr></thead>
+      <tbody id="risk-heatmap"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 3 · ENERGY SECURITY
+═══════════════════════════════════════════════ -->
+<div id="pg-energy" class="page">
+<div class="pg-grid" style="grid-template-columns:1fr 1fr 1fr">
+
+  <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:10px">
+    <div class="card-title" style="width:100%">🛢 Oil Import Mix</div>
+    <div style="position:relative;width:160px;height:160px">
+      <svg width="160" height="160" style="transform:rotate(-90deg)" id="energy-donut-svg"></svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:var(--crit)">38%</div>
+        <div style="font-family:var(--mono);font-size:7px;color:var(--text-dim)">RUSSIA</div>
+      </div>
+    </div>
+    <div id="energy-legend" style="width:100%"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Supplier Risk Scorecard</div>
+    <table class="data-table">
+      <thead><tr><th>Supplier</th><th>Share</th><th>Pol.Risk</th><th>Subst.</th></tr></thead>
+      <tbody id="supplier-table"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ Replaceability Index</div>
+    <div id="replace-bars"></div>
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+      <div class="card-title">🛡 SPR Days Cover</div>
+      <div style="font-family:var(--mono);font-size:32px;font-weight:700;color:var(--med)">18</div>
+      <div style="font-size:9px;color:var(--text-dim)">days · IEA minimum: 90 days</div>
+      <div class="prog-track" style="margin-top:6px"><div class="prog-fill" style="width:20%;background:var(--med)"></div></div>
+      <div style="font-size:9px;color:var(--crit);margin-top:4px">⚠ Critically below target</div>
+    </div>
+  </div>
+
+  <div class="card" style="grid-column:1/3">
+    <div class="card-title">📈 Russia Share Trend (12M)</div>
+    <div id="russia-trend" style="height:90px;display:flex;align-items:flex-end;gap:3px"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:3px">
+      <span style="font-family:var(--mono);font-size:7px;color:var(--text-dim)">Feb'25 (29%)</span>
+      <span style="font-family:var(--mono);font-size:7px;color:var(--text-dim)">Aug'25 (34%)</span>
+      <span style="font-family:var(--mono);font-size:7px;color:var(--crit)">Feb'26 (38%)</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚢 Shipping Route Risk</div>
+    <div id="shipping-risk"></div>
+  </div>
+
+  <div class="card" style="grid-column:1/4">
+    <div class="card-title">🔄 Diversification Targets — 30-Day Action Plan</div>
+    <table class="data-table">
+      <thead><tr><th>Alternative Supplier</th><th>Crude Type</th><th>Premium vs Urals</th><th>Urgency</th><th>Volume (kbd)</th><th>Action</th></tr></thead>
+      <tbody id="divert-table"></tbody>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 4 · EXPORT INTELLIGENCE
+═══════════════════════════════════════════════ -->
+<div id="pg-export" class="page">
+<div class="pg-grid" style="grid-template-columns:1fr 1fr">
+
+  <div class="card">
+    <div class="card-title">🎯 Sector Risk Matrix</div>
+    <table class="data-table">
+      <thead><tr><th>Sector</th><th>US Exposure</th><th>EU Score</th><th>Tariff Risk</th><th>Divert Score</th></tr></thead>
+      <tbody id="sector-risk-table"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💹 Export Concentration Trend</div>
+    <div id="exp-conc-bars"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🔍 Market Opportunity Finder</div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+      <select class="sim-input" style="flex:1" id="mof-filter">
+        <option>All Markets</option>
+        <option>FTA Markets</option>
+        <option>High Growth (&gt;6% GDP)</option>
+        <option>Low Tariff (&lt;5%)</option>
+      </select>
+      <button class="scenario-btn" onclick="filterMarkets()" style="padding:6px 12px">Filter</button>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Market</th><th>Growth</th><th>Tariff</th><th>FTA</th><th>Opportunity</th></tr></thead>
+      <tbody id="market-table"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📊 Exposure vs Growth Bubble</div>
+    <div id="bubble-chart" style="height:180px;position:relative;background:var(--bg3);border-radius:6px;overflow:hidden"></div>
+    <div style="display:flex;gap:12px;margin-top:6px;justify-content:center">
+      <span style="font-size:9px;color:var(--text-dim)">X-axis: US Exposure%</span>
+      <span style="font-size:9px;color:var(--text-dim)">Y-axis: EU Growth Opp%</span>
+    </div>
+  </div>
+
+  <div class="card" style="grid-column:1/3">
+    <div class="card-title">⚡ Top 10 At-Risk Export Products</div>
+    <table class="data-table">
+      <thead><tr><th>Product</th><th>Export Value</th><th>US Share</th><th>Tariff Applied</th><th>Alt Market</th><th>Risk Level</th></tr></thead>
+      <tbody id="at-risk-table"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 5 · GEO ALERTS
+═══════════════════════════════════════════════ -->
+<div id="pg-alerts" class="page">
+<div class="pg-grid" style="grid-template-columns:1fr 1fr">
+
+  <div class="card" style="grid-column:1/3">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div class="card-title" style="margin:0">⚡ Live Geopolitical Signal Feed</div>
+      <div style="display:flex;gap:6px" id="alert-filters">
+        <button class="scenario-btn active-scen" data-af="ALL" onclick="filterAlerts('ALL')">ALL</button>
+        <button class="scenario-btn" data-af="CRITICAL" onclick="filterAlerts('CRITICAL')">🔴 CRITICAL</button>
+        <button class="scenario-btn" data-af="HIGH" onclick="filterAlerts('HIGH')">🟠 HIGH</button>
+        <button class="scenario-btn" data-af="MEDIUM" onclick="filterAlerts('MEDIUM')">🟡 MEDIUM</button>
+        <button class="scenario-btn" data-af="LOW" onclick="filterAlerts('LOW')">🟢 LOW</button>
+      </div>
+    </div>
+    <div id="alert-feed" style="max-height:340px;overflow-y:auto"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌐 Partner Status Board</div>
+    <div id="partner-board"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📡 Alert Level Summary</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px" id="alert-summary"></div>
+    <div class="card-title">🚢 Shipping Disruption Index</div>
+    <div style="font-family:var(--mono);font-size:28px;font-weight:700;color:var(--med)">47</div>
+    <div style="font-size:9px;color:var(--text-dim);margin-bottom:6px">Baltic Dry Index deviation: +23% · Red Sea rerouting +18 days</div>
+    <div class="prog-track"><div class="prog-fill" style="width:47%;background:var(--med)"></div></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 6 · SCENARIO SIMULATOR
+═══════════════════════════════════════════════ -->
+<div id="pg-scenario" class="page">
+<div class="pg-grid" style="grid-template-columns:280px 1fr">
+
+  <div class="card">
+    <div class="card-title">⚙ Stress Test Inputs</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="scenario-btn" id="sb-russia" onclick="loadScenario('russia')">Russia Shock</button>
+      <button class="scenario-btn" id="sb-us" onclick="loadScenario('us')">US Tariff</button>
+      <button class="scenario-btn" id="sb-redsea" onclick="loadScenario('redsea')">Red Sea</button>
+      <button class="scenario-btn" id="sb-recession" onclick="loadScenario('recession')">Recession</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div>
+        <span class="sim-label">Russian Supply Cut (%)</span>
+        <div class="slider-val" id="sv-russia">0%</div>
+        <input type="range" min="0" max="100" value="0" id="sl-russia" oninput="runSim()"/>
+      </div>
+      <div>
+        <span class="sim-label">Brent Price Shock ($/bbl above baseline)</span>
+        <div class="slider-val" id="sv-brent">$0</div>
+        <input type="range" min="0" max="80" value="0" id="sl-brent" oninput="runSim()"/>
+      </div>
+      <div>
+        <span class="sim-label">US Tariff Increase (%)</span>
+        <div class="slider-val" id="sv-tariff">0%</div>
+        <input type="range" min="0" max="50" value="0" id="sl-tariff" oninput="runSim()"/>
+      </div>
+      <div>
+        <span class="sim-label">Freight Cost Spike (%)</span>
+        <div class="slider-val" id="sv-freight">0%</div>
+        <input type="range" min="0" max="200" value="0" id="sl-freight" oninput="runSim()"/>
+      </div>
+    </div>
+    <button onclick="openAI()" style="margin-top:14px;width:100%;background:rgba(0,200,255,0.08);border:1px solid rgba(0,200,255,0.25);border-radius:7px;padding:9px;color:var(--accent);font-family:var(--mono);font-size:9px;cursor:pointer;letter-spacing:.5px">◈ AI SCENARIO ANALYSIS</button>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="card">
+      <div class="card-title">💥 Impact Outputs</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px" id="sim-outputs"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📊 Sector Stress Ranking</div>
+      <div id="sim-sector-stress"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📉 Impact Waterfall</div>
+      <div class="waterfall" id="waterfall"></div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 7 · POLICY RESPONSE
+═══════════════════════════════════════════════ -->
+<div id="pg-policy" class="page">
+<div class="pg-grid" style="grid-template-columns:1fr 1fr">
+
+  <div class="card">
+    <div class="card-title">📈 Diversification Progress</div>
+    <div id="policy-progress"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🎯 Policy KPI Scorecard</div>
+    <div id="policy-kpis"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Smart Policy Recommendations</div>
+    <div id="policy-recs"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📚 Policy Playbook Library</div>
+    <div id="playbook-lib"></div>
+  </div>
+
+  <div class="card" style="grid-column:1/3">
+    <div class="card-title">⏱ Policy Action Timeline</div>
+    <div id="policy-timeline"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 8 · MSME ADVISORY
+═══════════════════════════════════════════════ -->
+<div id="pg-msme" class="page">
+<div class="pg-grid" style="grid-template-columns:1fr 1fr 1fr">
+
+  <div class="card" style="grid-column:1/4">
+    <div class="card-title">🧵 MSME Risk Alert Center</div>
+    <div id="msme-alerts" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🌍 Export Market Suggestions</div>
+    <div id="msme-markets"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💰 Subsidy Eligibility Checker</div>
+    <div style="margin-bottom:10px">
+      <span class="sim-label">Sector</span>
+      <select class="sim-input" id="msme-sector" onchange="checkSubsidy()">
+        <option>Textiles</option><option>Pharmaceuticals</option><option>Gems & Jewellery</option><option>Engineering</option><option>Seafood</option>
+      </select>
+    </div>
+    <div id="subsidy-results"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Compliance Updates</div>
+    <div id="compliance-updates"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 9 · DATA & METHODOLOGY
+═══════════════════════════════════════════════ -->
+<div id="pg-data" class="page">
+<div class="pg-grid" style="grid-template-columns:1fr 1fr">
+  <div class="card" style="grid-column:1/3">
+    <div class="card-title">📚 Data Sources & Methodology</div>
+    <table class="data-table">
+      <thead><tr><th>Data Stream</th><th>Source</th><th>Update Freq</th><th>Coverage</th><th>Reliability</th></tr></thead>
+      <tbody id="data-sources"></tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title">🔢 Index Methodology</div>
+    <div id="index-method" style="font-size:11px;color:var(--text-mid);line-height:1.8"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚠ Assumptions & Limitations</div>
+    <div id="assumptions" style="font-size:11px;color:var(--text-mid);line-height:1.8"></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 10 · ADMIN
+═══════════════════════════════════════════════ -->
+<div id="pg-admin" class="page">
+<div class="pg-grid" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="card">
+    <div class="card-title">🔐 Access Control</div>
+    <div id="access-levels"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚙ System Configuration</div>
+    <div id="sys-config"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📊 System Health</div>
+    <div id="sys-health"></div>
+  </div>
+  <div class="card" style="grid-column:1/4">
+    <div class="card-title">📋 Admin Activity Log</div>
+    <table class="data-table">
+      <thead><tr><th>Timestamp</th><th>User</th><th>Action</th><th>Module</th><th>Status</th></tr></thead>
+      <tbody id="admin-log"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+  </div><!-- pages container -->
+</div><!-- main content -->
+</div><!-- shell -->
+
+<!-- TOAST -->
+<div id="toast"><div class="toast-box" id="toast-box">
+  <div class="toast-top">
+    <div class="dot-wrap" id="toast-dot"><span></span><span></span></div>
+    <span class="toast-lbl" id="toast-lbl">LIVE SIGNAL</span>
+  </div>
+  <div style="font-size:11px;color:var(--text-mid)" id="toast-msg"></div>
+</div></div>
+
+<!-- AI MODAL -->
+<div id="ai-modal">
+<div class="ai-box">
+  <div class="ai-head">
+    <div>
+      <div class="ai-title">◈ AI INTELLIGENCE BRIEFING · CLASSIFIED</div>
+      <div class="ai-meta" id="ai-time">Powered by Claude · —</div>
+    </div>
+    <button class="ai-close" onclick="closeAI()">✕</button>
+  </div>
+  <div class="ai-body">
+    <div class="ai-loading" id="ai-load">
+      <div class="ai-spinner">⟳</div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--accent);margin-top:10px">Analyzing signals...</div>
+      <div style="font-family:var(--mono);font-size:8px;color:var(--text-dim);margin-top:4px" id="ai-load-sub">Initializing...</div>
+    </div>
+    <div id="ai-out" style="display:none"></div>
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════ DATA ═══════════════════════
+const ALERTS = [
+  {id:1,sev:"CRITICAL",type:"SANCTION",src:"USA",sector:"Shipping",msg:"OFAC advisory: India-flagged tankers carrying Russian crude face secondary sanctions risk effective Q2 2026.",trend:"up",ts:new Date(Date.now()-90000)},
+  {id:2,sev:"CRITICAL",type:"TARIFF",src:"USA",sector:"Pharmaceuticals",msg:"US Section 301 review expanded to Indian generics. Proposed tariff: 25%. $3.6B at risk.",trend:"up",ts:new Date(Date.now()-200000)},
+  {id:3,sev:"HIGH",type:"SANCTION",src:"EU",sector:"Energy",msg:"EU secondary sanctions debate on Russia oil transit via Indian refineries gaining legislative momentum.",trend:"up",ts:new Date(Date.now()-350000)},
+  {id:4,sev:"HIGH",type:"SUPPLY",src:"RUSSIA",sector:"Crude",msg:"Baltic Sea corridor disruption. Ural crude delays at Vadinar up 18 days. Nayara refinery contingency activated.",trend:"stable",ts:new Date(Date.now()-600000)},
+  {id:5,sev:"HIGH",type:"TARIFF",src:"USA",sector:"Textiles",msg:"US ITC Section 201 investigation: Indian textile dumping probe. 32% safeguard tariff proposed.",trend:"up",ts:new Date(Date.now()-900000)},
+  {id:6,sev:"MEDIUM",type:"TARIFF",src:"USA",sector:"Gems",msg:"US Customs enhanced scrutiny on diamonds. Processing delays +40%. $2.8B exposure.",trend:"stable",ts:new Date(Date.now()-1800000)},
+  {id:7,sev:"MEDIUM",type:"SUPPLY",src:"MIDDLE EAST",sector:"Crude",msg:"UAE Murban spot availability improving. Viable Urals substitute at ~$4/bbl premium.",trend:"down",ts:new Date(Date.now()-3600000)},
+  {id:8,sev:"LOW",type:"FTA",src:"EU",sector:"Textiles",msg:"India-EU FTA: duty-free access confirmed for 99% export categories. Implementation on schedule.",trend:"down",ts:new Date(Date.now()-7200000)},
+  {id:9,sev:"LOW",type:"FTA",src:"UK",sector:"Services",msg:"India-UK FTA services chapter breakthrough. IT sector duty-free access expected April 2026.",trend:"down",ts:new Date(Date.now()-10800000)},
+];
+
+const LIVE_POOL = [
+  {sev:"HIGH",type:"TARIFF",src:"USA",sector:"Seafood",msg:"US FDA inspection protocol tightened. Indian seafood rejection rate +15% MoM. $1.4B exposure."},
+  {sev:"MEDIUM",type:"SUPPLY",src:"RUSSIA",sector:"Crude",msg:"Rosneft confirms uninterrupted deliveries to Nayara Energy through Q2 2026."},
+  {sev:"CRITICAL",type:"SANCTION",src:"USA",sector:"Banking",msg:"OFAC expanding SDN consideration to 3 Indian PSU banks with Russia energy payment exposure."},
+  {sev:"LOW",type:"FTA",src:"ASEAN",sector:"Manufacturing",msg:"India-ASEAN electronics value chain MoU signed. $8B manufacturing opportunity identified."},
+];
+
+const ENERGY_MIX = [
+  {name:"Russia",pct:38,color:"#ef4444"},{name:"Iraq",pct:22,color:"#f97316"},
+  {name:"Saudi Arabia",pct:16,color:"#eab308"},{name:"UAE",pct:10,color:"#22c55e"},
+  {name:"USA",pct:4,color:"#60a5fa"},{name:"Others",pct:10,color:"#6b7280"}
+];
+
+const PARTNERS = [
+  {flag:"🇺🇸",name:"USA",status:"STRAINED",risk:"HIGH",rating:38,trade:"$118B",note:"Tariff pressure on $13.2B of exports. Section 301 expanding.",ratingColor:"#f97316"},
+  {flag:"🇪🇺",name:"EU",status:"POSITIVE",risk:"LOW",rating:82,trade:"€180B",note:"FTA active. Duty-free for 99% exports.",ratingColor:"#22c55e"},
+  {flag:"🇷🇺",name:"Russia",status:"DEPENDENCY",risk:"CRITICAL",rating:24,trade:"$68.7B",note:"38% crude share. Sanction spillover critical.",ratingColor:"#ef4444"},
+  {flag:"🇨🇳",name:"China",status:"COMPETITIVE",risk:"HIGH",rating:31,trade:"$117B deficit",note:"Largest deficit partner. Dumping threats.",ratingColor:"#f97316"},
+];
+
+const SECTORS = [
+  {name:"Textiles",us:65,eu:72,tariff:"HIGH",divert:68,val:"$4.2B"},
+  {name:"Pharmaceuticals",us:52,eu:45,tariff:"HIGH",divert:50,val:"$3.6B"},
+  {name:"Gems & Jewellery",us:58,eu:62,tariff:"HIGH",divert:70,val:"$2.8B"},
+  {name:"Seafood",us:40,eu:55,tariff:"MEDIUM",divert:45,val:"$1.4B"},
+  {name:"Engineering Goods",us:28,eu:78,tariff:"MEDIUM",divert:65,val:"$1.2B"},
+  {name:"IT Services",us:35,eu:60,tariff:"LOW",divert:80,val:"$0.8B"},
+];
+
+// ═══════════════════════ NAV ═══════════════════════
+const PAGE_META = {
+  home:{title:"Executive Command View",sub:"NATIONAL GEO-ECONOMIC RISK SNAPSHOT",id:"pg-home"},
+  risk:{title:"Risk Dashboard",sub:"CORE INTELLIGENCE LAYER · ANALYTICAL DEPTH",id:"pg-risk"},
+  energy:{title:"Energy Security Module",sub:"OIL DEPENDENCY & DIVERSIFICATION TRACKER",id:"pg-energy"},
+  export:{title:"Export Intelligence",sub:"SECTOR VULNERABILITY & MARKET DIVERSIFICATION",id:"pg-export"},
+  alerts:{title:"Geopolitical Alerts Center",sub:"REAL-TIME NERVE CENTER · LIVE RISK SIGNALS",id:"pg-alerts"},
+  scenario:{title:"Scenario Stress Test Simulator",sub:"PREDICTIVE FORESIGHT ENGINE",id:"pg-scenario"},
+  policy:{title:"Policy Response & Resilience Tracker",sub:"TRANSLATE RISK → ACTION",id:"pg-policy"},
+  msme:{title:"MSME Advisory Portal",sub:"SECTOR-SPECIFIC INTELLIGENCE FOR SMALL BUSINESSES",id:"pg-msme"},
+  data:{title:"Data & Methodology",sub:"SOURCES · INDICES · ASSUMPTIONS",id:"pg-data"},
+  admin:{title:"Admin Console",sub:"GOVERNMENT ACCESS · SYSTEM CONTROL",id:"pg-admin"},
+};
+
+let currentPage = "home";
+let alertFilter = "ALL";
+let sigCounter = 100;
+let partnerRatings = {USA:38,EU:82,Russia:24,China:31};
+
+function nav(page) {
+  document.querySelectorAll("nav ul li a").forEach(a => a.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const m = PAGE_META[page];
+  document.getElementById(m.id).classList.add("active");
+  document.getElementById("page-title").textContent = m.title;
+  document.getElementById("page-sub").textContent = m.sub;
+  document.querySelectorAll("nav ul li a").forEach(a => {
+    if(a.getAttribute("onclick") && a.getAttribute("onclick").includes(`'${page}'`)) a.classList.add("active");
+  });
+  currentPage = page;
+  if(page==="scenario") initScenario();
+  if(page==="data") renderData();
+  if(page==="admin") renderAdmin();
+}
+
+// ═══════════════════════ CLOCK ═══════════════════════
+setInterval(()=>{
+  document.getElementById("clock-el").textContent =
+    new Date().toLocaleTimeString("en-IN",{hour12:false})+" IST";
+},1000);
+
+// ═══════════════════════ GAUGE ═══════════════════════
+function updateGauge(){
+  const crits = ALERTS.filter(a=>a.sev==="CRITICAL").length;
+  const highs = ALERTS.filter(a=>a.sev==="HIGH").length;
+  let score = Math.min(99, 40 + crits*12 + highs*5 + Math.round((Math.random()-.5)*3));
+  const arc = document.getElementById("gauge-arc");
+  const gs = document.getElementById("g-score");
+  const gg = document.getElementById("g-grade");
+  const gsub = document.getElementById("g-sub");
+  const circ = 2*Math.PI*70; // 440
+  const portion = 330; // arc spans 330deg
+  const offset = 440 - (score/100)*(portion/360)*440;
+  let color,grade;
+  if(score>=75){color="var(--crit)";grade="CRITICAL"}
+  else if(score>=55){color="var(--high)";grade="HIGH"}
+  else if(score>=35){color="var(--med)";grade="MODERATE"}
+  else{color="var(--low)";grade="STABLE"}
+  arc.style.stroke = color;
+  arc.style.strokeDashoffset = offset;
+  gs.textContent = score;
+  gs.style.color = color;
+  gg.textContent = grade;
+  gg.style.color = color;
+  gsub.textContent = "out of 100";
+  document.getElementById("h-crit").textContent = crits;
+  document.getElementById("h-high").textContent = highs;
+  document.getElementById("h-alerts").textContent = ALERTS.length;
+  document.getElementById("h-crit-lbl").textContent = crits+" CRITICAL";
+  // national pill
+  const pill = document.getElementById("nat-pill");
+  pill.style.borderColor = color;
+  pill.style.background = color.replace("var(","").replace(")","");
+  pill.style.background = `rgba(${score>=75?"239,68,68":score>=55?"249,115,22":score>=35?"234,179,8":"34,197,94"},.12)`;
+  pill.style.boxShadow = `0 0 10px rgba(${score>=75?"239,68,68":score>=55?"249,115,22":score>=35?"234,179,8":"34,197,94"},.3)`;
+  const npText = document.getElementById("np-text");
+  npText.textContent = "RISK: "+grade;
+  npText.style.color = color;
+  document.querySelectorAll("#np-dot span").forEach(s=>s.style.background=color);
+}
+
+// ═══════════════════════ TICKER ═══════════════════════
+function buildTicker(){
+  const items = ALERTS.map(a=>`
+    <span class="ticker-item">
+      <span style="color:${a.sev==="CRITICAL"?"#ef4444":a.sev==="HIGH"?"#f97316":a.sev==="MEDIUM"?"#eab308":"#22c55e"}">[${a.sev}]</span>
+      <span style="color:var(--accent)">${a.src}</span>
+      <span style="color:var(--text-mid)">${a.sector}:</span>
+      <span style="color:var(--text-dim)">${a.msg.substring(0,55)}…</span>
+    </span>`).join("");
+  document.getElementById("ticker").innerHTML = items+items;
+}
+
+// ═══════════════════════ HOME PAGE ═══════════════════════
+function renderHome(){
+  // Top risks
+  const risks = [
+    {label:"Russia energy lock-in",sev:"CRITICAL",val:92},
+    {label:"US pharma tariff (Section 301)",sev:"CRITICAL",val:88},
+    {label:"EU secondary sanctions risk",sev:"HIGH",val:74},
+    {label:"Merchandise deficit widening",sev:"HIGH",val:68},
+    {label:"Shipping route vulnerability",sev:"MEDIUM",val:52},
+  ];
+  const clr = {CRITICAL:"var(--crit)",HIGH:"var(--high)",MEDIUM:"var(--med)",LOW:"var(--low)"};
+  const bc = {CRITICAL:"crit",HIGH:"high",MEDIUM:"med",LOW:"low"};
+  document.getElementById("top-risks-list").innerHTML = risks.map(r=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <div style="flex:1;font-size:11px;color:var(--text)">${r.label}</div>
+      <span class="badge ${bc[r.sev]}">${r.sev}</span>
+      <div style="width:60px">
+        <div class="prog-track"><div class="prog-fill" style="width:${r.val}%;background:${clr[r.sev]}"></div></div>
+      </div>
+    </div>`).join("");
+}
+
+// ═══════════════════════ RISK DASHBOARD ═══════════════════════
+function renderRisk(){
+  const deps=[
+    {name:"Energy (Russia)",val:88,color:"var(--crit)"},
+    {name:"Electronics (China)",val:72,color:"var(--high)"},
+    {name:"Machinery (EU)",val:45,color:"var(--med)"},
+    {name:"Chemicals (USA)",val:38,color:"var(--med)"},
+    {name:"Pharmaceuticals (multi)",val:30,color:"var(--low)"},
+  ];
+  document.getElementById("dep-bars").innerHTML = deps.map(d=>`
+    <div class="prog-row">
+      <div class="prog-hd"><span class="prog-name">${d.name}</span><span class="prog-val" style="color:${d.color}">${d.val}</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${d.val}%;background:${d.color};box-shadow:0 0 6px ${d.color}55"></div></div>
+    </div>`).join("");
+
+  const tvuln=[
+    {name:"Pharmaceuticals",val:78,color:"var(--crit)"},
+    {name:"Textiles",val:72,color:"var(--high)"},
+    {name:"Gems",val:65,color:"var(--high)"},
+    {name:"Seafood",val:48,color:"var(--med)"},
+    {name:"Engineering",val:35,color:"var(--low)"},
+  ];
+  document.getElementById("tariff-vuln").innerHTML = tvuln.map(d=>`
+    <div class="prog-row">
+      <div class="prog-hd"><span class="prog-name">${d.name}</span><span class="prog-val" style="color:${d.color}">${d.val}</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${d.val}%;background:${d.color}"></div></div>
+    </div>`).join("");
+
+  const scsi=[
+    {name:"Shipping (Baltic routes)",val:72,color:"var(--high)"},
+    {name:"Inventory buffers",val:45,color:"var(--med)"},
+    {name:"Freight cost volatility",val:58,color:"var(--high)"},
+    {name:"Port congestion index",val:40,color:"var(--med)"},
+  ];
+  document.getElementById("scsi").innerHTML = scsi.map(d=>`
+    <div class="prog-row">
+      <div class="prog-hd"><span class="prog-name">${d.name}</span><span class="prog-val" style="color:${d.color}">${d.val}</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${d.val}%;background:${d.color}"></div></div>
+    </div>`).join("");
+
+  // Risk trend bars
+  const trend=[32,35,38,42,44,48,52,56,60,62,68,72];
+  document.getElementById("risk-trend-chart").innerHTML = trend.map((v,i)=>`
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+      <div style="width:100%;height:${v}px;background:${v>=60?"var(--crit)":v>=45?"var(--high)":"var(--med)"};border-radius:2px 2px 0 0;opacity:${i===trend.length-1?1:.7}"></div>
+    </div>`).join("");
+
+  // Heatmap table
+  const hm=[
+    {name:"🇷🇺 Russia",vol:"$68.7B",dep:"CRITICAL",pol:"HIGH",sanc:"CRITICAL",over:"CRITICAL"},
+    {name:"🇺🇸 USA",vol:"$118B",dep:"HIGH",pol:"MEDIUM",sanc:"LOW",over:"HIGH"},
+    {name:"🇨🇳 China",vol:"$117B",dep:"HIGH",pol:"HIGH",sanc:"MEDIUM",over:"HIGH"},
+    {name:"🇪🇺 EU",vol:"€180B",dep:"LOW",pol:"LOW",sanc:"LOW",over:"LOW"},
+    {name:"🇸🇦 Saudi Arabia",vol:"$12B",dep:"MEDIUM",pol:"MEDIUM",sanc:"LOW",over:"MEDIUM"},
+    {name:"🇦🇪 UAE",vol:"$85B",dep:"LOW",pol:"LOW",sanc:"LOW",over:"LOW"},
+  ];
+  const bc={CRITICAL:"crit",HIGH:"high",MEDIUM:"med",LOW:"low"};
+  document.getElementById("risk-heatmap").innerHTML = hm.map(r=>`<tr>
+    <td style="font-weight:600">${r.name}</td><td style="font-family:var(--mono);color:var(--accent)">${r.vol}</td>
+    <td><span class="badge ${bc[r.dep]}">${r.dep}</span></td>
+    <td><span class="badge ${bc[r.pol]}">${r.pol}</span></td>
+    <td><span class="badge ${bc[r.sanc]}">${r.sanc}</span></td>
+    <td><span class="badge ${bc[r.over]}">${r.over}</span></td>
+  </tr>`).join("");
+}
+
+// ═══════════════════════ ENERGY ═══════════════════════
+function renderEnergy(){
+  // Donut SVG
+  const svg = document.getElementById("energy-donut-svg");
+  const r=62, cx=80, cy=80, circ=2*Math.PI*r;
+  let offset=0;
+  svg.innerHTML = ENERGY_MIX.map(d=>{
+    const dash = (d.pct/100)*circ;
+    const gap = circ - dash;
+    const el = `<circle fill="none" stroke="${d.color}" stroke-width="14" stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${-offset}" cx="${cx}" cy="${cy}" r="${r}"/>`;
+    offset += dash;
+    return el;
+  }).join("");
+
+  // Legend
+  document.getElementById("energy-legend").innerHTML = ENERGY_MIX.map(d=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:6px">
+        <div style="width:8px;height:8px;border-radius:2px;background:${d.color}"></div>
+        <span style="font-size:10px">${d.name}</span>
+      </div>
+      <span style="font-family:var(--mono);font-size:10px;color:${d.color}">${d.pct}%</span>
+    </div>`).join("");
+
+  // Supplier table
+  const sup=[
+    {name:"🇷🇺 Russia",share:"38%",pol:"HIGH",subst:"LOW"},
+    {name:"🇮🇶 Iraq",share:"22%",pol:"MEDIUM",subst:"MEDIUM"},
+    {name:"🇸🇦 Saudi Arabia",share:"16%",pol:"LOW",subst:"HIGH"},
+    {name:"🇦🇪 UAE",share:"10%",pol:"LOW",subst:"HIGH"},
+    {name:"🇺🇸 USA",share:"4%",pol:"LOW",subst:"HIGH"},
+    {name:"Others",share:"10%",pol:"LOW",subst:"HIGH"},
+  ];
+  const bc={CRITICAL:"crit",HIGH:"high",MEDIUM:"med",LOW:"low"};
+  document.getElementById("supplier-table").innerHTML = sup.map(s=>`<tr>
+    <td style="font-weight:600">${s.name}</td>
+    <td style="font-family:var(--mono);color:var(--accent)">${s.share}</td>
+    <td><span class="badge ${bc[s.pol]}">${s.pol}</span></td>
+    <td><span class="badge ${bc[s.subst]}">${s.subst}</span></td>
+  </tr>`).join("");
+
+  // Replaceability
+  const repl=[
+    {name:"Russia",val:20,color:"var(--crit)"},
+    {name:"Iraq",val:55,color:"var(--med)"},
+    {name:"Saudi Arabia",val:85,color:"var(--low)"},
+    {name:"UAE",val:88,color:"var(--low)"},
+  ];
+  document.getElementById("replace-bars").innerHTML = repl.map(r=>`
+    <div class="prog-row">
+      <div class="prog-hd"><span class="prog-name">${r.name}</span><span class="prog-val" style="color:${r.color}">${r.val}%</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${r.val}%;background:${r.color}"></div></div>
+    </div>`).join("");
+
+  // Russia trend
+  const rt=[29,30,31,32,33,34,35,36,36,37,37,38];
+  document.getElementById("russia-trend").innerHTML = rt.map((v,i)=>`
+    <div style="flex:1;height:${(v-26)*12}px;background:${i===rt.length-1?"var(--crit)":"rgba(239,68,68,.5)"};border-radius:2px 2px 0 0;min-height:6px"></div>`).join("");
+
+  // Shipping risk
+  const ship=[
+    {route:"Baltic (Russia→India)",risk:"HIGH",delay:"18d"},
+    {route:"Persian Gulf→India",risk:"LOW",delay:"0d"},
+    {route:"Red Sea→Suez",risk:"HIGH",delay:"14d"},
+    {route:"Cape of Good Hope",risk:"MEDIUM",delay:"8d"},
+  ];
+  document.getElementById("shipping-risk").innerHTML = ship.map(s=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)">
+      <div>
+        <div style="font-size:11px;color:var(--text)">${s.route}</div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--text-dim)">Delay: ${s.delay}</div>
+      </div>
+      <span class="badge ${bc[s.risk]}">${s.risk}</span>
+    </div>`).join("");
+
+  // Diversification table
+  const div=[
+    {country:"🇦🇪 UAE (Murban)",type:"Light Sweet",prem:"+$4/bbl",urg:"CRITICAL",vol:120},
+    {country:"🇸🇦 Saudi (Arab Light)",type:"Medium Sour",prem:"+$2/bbl",urg:"HIGH",vol:80},
+    {country:"🇧🇷 Brazil (Tupi)",type:"Light Sweet",prem:"+$6/bbl",urg:"MEDIUM",vol:50},
+    {country:"🇺🇸 USA (WTI)",type:"Light Sweet",prem:"+$8/bbl",urg:"LOW",vol:30},
+  ];
+  document.getElementById("divert-table").innerHTML = div.map(d=>`<tr>
+    <td style="font-weight:600">${d.country}</td><td>${d.type}</td>
+    <td style="font-family:var(--mono);color:var(--high)">${d.prem}</td>
+    <td><span class="badge ${bc[d.urg]}">${d.urg}</span></td>
+    <td style="font-family:var(--mono);color:var(--accent)">${d.vol} kbd</td>
+    <td><button class="scenario-btn" style="padding:3px 8px;font-size:8px">Initiate →</button></td>
+  </tr>`).join("");
+  const bc2={CRITICAL:"crit",HIGH:"high",MEDIUM:"med",LOW:"low"}; // alias
+}
+
+// ═══════════════════════ EXPORTS ═══════════════════════
+function renderExport(){
+  const bc={CRITICAL:"crit",HIGH:"high",MEDIUM:"med",LOW:"low"};
+  document.getElementById("sector-risk-table").innerHTML = SECTORS.map(s=>`<tr>
+    <td style="font-weight:600">${s.name}</td>
+    <td style="font-family:var(--mono);color:var(--high)">${s.us}%</td>
+    <td style="font-family:var(--mono);color:var(--low)">${s.eu}%</td>
+    <td><span class="badge ${bc[s.tariff]}">${s.tariff}</span></td>
+    <td>
+      <div class="prog-track"><div class="prog-fill" style="width:${s.divert}%;background:var(--low)"></div></div>
+      <span style="font-family:var(--mono);font-size:8px;color:var(--low)">${s.divert}%</span>
+    </td>
+  </tr>`).join("");
+
+  // Concentration bars
+  const exp=[
+    {mkt:"USA",val:18,color:"var(--high)"},
+    {mkt:"EU (post-FTA)",val:17,color:"var(--low)"},
+    {mkt:"UAE",val:9,color:"var(--low)"},
+    {mkt:"China",val:3,color:"var(--high)"},
+    {mkt:"ASEAN",val:8,color:"var(--low)"},
+    {mkt:"Others",val:45,color:"var(--text-dim)"},
+  ];
+  document.getElementById("exp-conc-bars").innerHTML = exp.map(e=>`
+    <div class="prog-row">
+      <div class="prog-hd"><span class="prog-name">${e.mkt}</span><span class="prog-val" style="color:${e.color}">${e.val}%</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${e.val*3.5}%;background:${e.color}"></div></div>
+    </div>`).join("");
+
+  // Market table
+  const mkts=[
+    {mkt:"🇩🇪 Germany",growth:"1.8%",tariff:"0% (FTA)",fta:"✓",opp:"HIGH"},
+    {mkt:"🇫🇷 France",growth:"1.5%",tariff:"0% (FTA)",fta:"✓",opp:"HIGH"},
+    {mkt:"🇯🇵 Japan",growth:"1.2%",tariff:"4.2%",fta:"Partial",opp:"MEDIUM"},
+    {mkt:"🇧🇷 Brazil",growth:"2.8%",tariff:"10-20%",fta:"✗",opp:"MEDIUM"},
+    {mkt:"🇿🇦 South Africa",growth:"1.4%",tariff:"5%",fta:"SACU",opp:"MEDIUM"},
+    {mkt:"🇸🇬 Singapore",growth:"3.2%",tariff:"0%",fta:"CECA",opp:"HIGH"},
+    {mkt:"🇸🇦 Saudi Arabia",growth:"4.1%",tariff:"5%",fta:"Pending",opp:"HIGH"},
+    {mkt:"🇦🇺 Australia",growth:"2.0%",tariff:"0% (FTA)",fta:"✓",opp:"HIGH"},
+  ];
+  document.getElementById("market-table").innerHTML = mkts.map(m=>`<tr>
+    <td style="font-weight:600">${m.mkt}</td>
+    <td style="font-family:var(--mono);color:var(--low)">${m.growth}</td>
+    <td style="font-family:var(--mono)">${m.tariff}</td>
+    <td style="color:${m.fta==="✓"?"var(--low)":"var(--text-dim)"}">${m.fta}</td>
+    <td><span class="badge ${bc[m.opp]}">${m.opp}</span></td>
+  </tr>`).join("");
+
+  // Bubble chart
+  const bubbleEl = document.getElementById("bubble-chart");
+  const bData=[
+    {name:"Pharma",x:52,y:45,size:36,color:"#ef4444"},
+    {name:"Textiles",x:65,y:72,size:42,color:"#f97316"},
+    {name:"Gems",x:58,y:62,size:28,color:"#eab308"},
+    {name:"IT Svcs",x:35,y:60,size:50,color:"#22c55e"},
+    {name:"Eng.",x:28,y:78,size:20,color:"#22c55e"},
+    {name:"Seafood",x:40,y:55,size:14,color:"#eab308"},
+  ];
+  bubbleEl.innerHTML = bData.map(b=>`
+    <div title="${b.name}: US ${b.x}% exposure, EU ${b.y}% opportunity" style="
+      position:absolute;
+      left:${b.x-5}%;top:${100-b.y-5}%;
+      width:${b.size}px;height:${b.size}px;
+      border-radius:50%;background:${b.color};opacity:.7;
+      display:flex;align-items:center;justify-content:center;
+      font-size:8px;font-family:var(--mono);color:#000;font-weight:700;
+      cursor:pointer;transition:opacity .2s;
+    " onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=.7">${b.name}</div>`).join("");
+
+  // At-risk table
+  const atr=[
+    {prod:"Bulk drugs & APIs",val:"$2.1B",us:"62%",tariff:"25% proposed",alt:"UK, Africa",risk:"CRITICAL"},
+    {prod:"Cotton yarn & fabrics",val:"$1.8B",us:"55%",tariff:"25-32%",alt:"EU, ASEAN",risk:"CRITICAL"},
+    {prod:"Cut & polished diamonds",val:"$1.6B",us:"45%",tariff:"15%",alt:"Middle East",risk:"HIGH"},
+    {prod:"Ready-made garments",val:"$1.2B",us:"48%",tariff:"25-32%",alt:"EU (FTA)",risk:"HIGH"},
+    {prod:"Frozen shrimp",val:"$0.9B",us:"38%",tariff:"20%",alt:"Japan, China",risk:"HIGH"},
+    {prod:"Auto components",val:"$0.8B",us:"32%",tariff:"10-15%",alt:"EU (FTA)",risk:"MEDIUM"},
+    {prod:"Specialty chemicals",val:"$0.7B",us:"28%",tariff:"Under review",alt:"ASEAN",risk:"MEDIUM"},
+    {prod:"Surgical instruments",val:"$0.5B",us:"35%",tariff:"12%",alt:"EU, GCC",risk:"MEDIUM"},
+    {prod:"Leather goods",val:"$0.4B",us:"22%",tariff:"15%",alt:"EU, Japan",risk:"MEDIUM"},
+    {prod:"Processed food",val:"$0.3B",us:"18%",tariff:"Under review",alt:"Middle East",risk:"LOW"},
+  ];
+  document.getElementById("at-risk-table").innerHTML = atr.map(r=>`<tr>
+    <td style="font-weight:600">${r.prod}</td>
+    <td style="font-family:var(--mono);color:var(--accent)">${r.val}</td>
+    <td style="font-family:var(--mono);color:var(--high)">${r.us}</td>
+    <td style="font-family:var(--mono);color:var(--med)">${r.tariff}</td>
+    <td style="color:var(--low)">${r.alt}</td>
+    <td><span class="badge ${bc[r.risk]}">${r.risk}</span></td>
+  </tr>`).join("");
+}
+
+function filterMarkets(){ renderExport(); } // placeholder
+
+// ═══════════════════════ ALERTS ═══════════════════════
+function renderAlerts(){
+  const bc={CRITICAL:"crit",HIGH:"high",MEDIUM:"med",LOW:"low"};
+  const bclr={CRITICAL:"rgba(239,68,68,.1)",HIGH:"rgba(249,115,22,.1)",MEDIUM:"rgba(234,179,8,.1)",LOW:"rgba(34,197,94,.1)"};
+  const bbd={CRITICAL:"var(--crit)",HIGH:"var(--high)",MEDIUM:"var(--med)",LOW:"var(--low)"};
+  const icons={SANCTION:"🔒",TARIFF:"⚡",SUPPLY:"⛽",FTA:"🤝"};
+  const filtered = alertFilter==="ALL"?ALERTS:ALERTS.filter(a=>a.sev===alertFilter);
+  const ago=d=>{const s=Math.floor((Date.now()-d)/1000);return s<60?s+"s ago":s<3600?Math.floor(s/60)+"m ago":Math.floor(s/3600)+"h ago"};
+  document.getElementById("alert-feed").innerHTML = filtered.map(a=>`
+    <div class="alert-item" style="background:${bclr[a.sev]};border-color:${bbd[a.sev]}">
+      <div class="alert-icon">${icons[a.type]||"❗"}</div>
+      <div class="alert-body">
+        <div class="alert-meta">
+          <span class="badge ${bc[a.sev]}">${a.sev}</span>
+          <span style="font-family:var(--mono);font-size:8px;color:var(--accent)">${a.type}</span>
+          <span style="font-family:var(--mono);font-size:8px;color:var(--text-dim)">·</span>
+          <span style="font-family:var(--mono);font-size:8px;color:var(--text-mid)">${a.src}</span>
+          <span style="font-family:var(--mono);font-size:8px;color:var(--text-dim)">·</span>
+          <span style="font-size:9px;color:var(--text-mid)">${a.sector}</span>
+        </div>
+        <div class="alert-txt">${a.msg}</div>
+      </div>
+      <div style="flex-shrink:0;text-align:right">
+        <div style="font-family:var(--mono);font-size:8px;color:var(--text-dim)">${ago(a.ts)}</div>
+        <div style="font-size:10px;color:${a.trend==="up"?"var(--crit)":a.trend==="down"?"var(--low)":"var(--text-dim)"};margin-top:3px">
+          ${a.trend==="up"?"▲":a.trend==="down"?"▼":"—"}
+        </div>
+      </div>
+    </div>`).join("");
+
+  // Summary
+  const sevsAll=["CRITICAL","HIGH","MEDIUM","LOW"];
+  const clrMap={CRITICAL:"var(--crit)",HIGH:"var(--high)",MEDIUM:"var(--med)",LOW:"var(--low)"};
+  document.getElementById("alert-summary").innerHTML = sevsAll.map(s=>`
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:10px;text-align:center">
+      <div style="font-family:var(--mono);font-size:22px;font-weight:700;color:${clrMap[s]}">${ALERTS.filter(a=>a.sev===s).length}</div>
+      <div style="font-family:var(--mono);font-size:7px;color:var(--text-dim);letter-spacing:1px;margin-top:2px">${s}</div>
+    </div>`).join("");
+
+  // Partner board
+  document.getElementById("partner-board").innerHTML = PARTNERS.map(p=>`
+    <div style="background:var(--bg3);border:1px solid var(--border);border-left:3px solid ${p.ratingColor};border-radius:7px;padding:10px;margin-bottom:7px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div style="display:flex;gap:6px;align-items:center">
+          <span style="font-size:16px">${p.flag}</span>
+          <span style="font-size:12px;font-weight:600">${p.name}</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--mono);font-size:18px;font-weight:700;color:${p.ratingColor}" id="pr-${p.name}">${partnerRatings[p.name]||p.rating}</div>
+          <div style="font-family:var(--mono);font-size:7px;color:var(--text-dim)">LIVE RATING</div>
+        </div>
+      </div>
+      <div style="font-family:var(--mono);font-size:8px;color:${p.ratingColor};margin-bottom:3px;letter-spacing:.5px">${p.status}</div>
+      <div style="font-size:10px;color:var(--text-dim)">${p.note}</div>
+    </div>`).join("");
+}
+
+function filterAlerts(f){
+  alertFilter=f;
+  document.querySelectorAll("[data-af]").forEach(b=>{
+    b.classList.toggle("active-scen",b.dataset.af===f);
+  });
+  renderAlerts();
+}
+
+// ═══════════════════════ SCENARIO ═══════════════════════
+function initScenario(){
+  document.getElementById("sim-outputs").innerHTML=`
+    <div class="impact-box"><div class="impact-lbl">GDP IMPACT</div><div class="impact-val" id="sim-gdp" style="color:var(--crit)">0.0%</div><div style="font-size:9px;color:var(--text-dim)">of GDP</div></div>
+    <div class="impact-box"><div class="impact-lbl">CPI IMPACT</div><div class="impact-val" id="sim-cpi" style="color:var(--high)">+0.0%</div><div style="font-size:9px;color:var(--text-dim)">inflation pts</div></div>
+    <div class="impact-box"><div class="impact-lbl">FISCAL BURDEN</div><div class="impact-val" id="sim-fiscal" style="color:var(--med)">$0B</div><div style="font-size:9px;color:var(--text-dim)">additional</div></div>
+    <div class="impact-box"><div class="impact-lbl">IMPORT BILL</div><div class="impact-val" id="sim-import" style="color:var(--high)">+$0B</div><div style="font-size:9px;color:var(--text-dim)">annual</div></div>`;
+  runSim();
+}
+
+function runSim(){
+  const rs=+document.getElementById("sl-russia").value;
+  const br=+document.getElementById("sl-brent").value;
+  const tar=+document.getElementById("sl-tariff").value;
+  const fr=+document.getElementById("sl-freight").value;
+  document.getElementById("sv-russia").textContent=rs+"%";
+  document.getElementById("sv-brent").textContent="$"+br;
+  document.getElementById("sv-tariff").textContent=tar+"%";
+  document.getElementById("sv-freight").textContent=fr+"%";
+
+  const gdp=-(rs*0.008+br*0.002+tar*0.005+fr*0.001).toFixed(2);
+  const cpi=+(rs*0.012+br*0.015+tar*0.003+fr*0.002).toFixed(2);
+  const fiscal=+(rs*0.18+br*0.25+tar*0.08+fr*0.04).toFixed(1);
+  const importB=+(rs*0.45+br*0.8+fr*0.1).toFixed(1);
+
+  document.getElementById("sim-gdp").textContent=gdp+"%";
+  document.getElementById("sim-cpi").textContent="+"+cpi+"%";
+  document.getElementById("sim-fiscal").textContent="$"+fiscal+"B";
+  document.getElementById("sim-import").textContent="+$"+importB+"B";
+
+  const stress=[
+    {name:"Energy Sector",s:Math.min(99,rs+br*0.5+10)},
+    {name:"Textiles",s:Math.min(99,tar*1.8+fr*0.3+5)},
+    {name:"Pharmaceuticals",s:Math.min(99,tar*1.5+8)},
+    {name:"Logistics",s:Math.min(99,fr*0.4+rs*0.3+5)},
+    {name:"Manufacturing",s:Math.min(99,tar*0.8+br*0.3+fr*0.2+3)},
+  ].sort((a,b)=>b.s-a.s);
+  const clr=v=>v>=70?"var(--crit)":v>=45?"var(--high)":"var(--med)";
+  document.getElementById("sim-sector-stress").innerHTML = stress.map(s=>`
+    <div class="prog-row">
+      <div class="prog-hd"><span class="prog-name">${s.name}</span><span class="prog-val" style="color:${clr(s.s)}">${Math.round(s.s)}</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${s.s}%;background:${clr(s.s)}"></div></div>
+    </div>`).join("");
+
+  const wfData=[
+    {lbl:"Baseline GDP Growth",val:6.5,color:"var(--low)"},
+    {lbl:"Energy Price Impact",val:-(br*0.002+rs*0.004),color:"var(--crit)"},
+    {lbl:"Export Revenue Loss",val:-(tar*0.004),color:"var(--crit)"},
+    {lbl:"Freight Cost Drag",val:-(fr*0.001),color:"var(--high)"},
+    {lbl:"Net GDP (revised)",val:6.5-(br*0.002+rs*0.004+tar*0.004+fr*0.001),color:"var(--med)"},
+  ];
+  document.getElementById("waterfall").innerHTML = wfData.map(w=>`
+    <div class="wf-row">
+      <div class="wf-lbl">${w.lbl}</div>
+      <div class="wf-bar-wrap">
+        <div class="wf-bar" style="width:${Math.min(100,Math.abs(w.val)*12)}%;background:${w.color};color:${w.color==="var(--crit)"||w.color==="var(--high)"?"#fff":"#000"}">
+          ${w.val.toFixed(2)}%
+        </div>
+      </div>
+    </div>`).join("");
+}
+
+const SCENARIOS = {
+  russia:{russia:80,brent:30,tariff:0,freight:25},
+  us:{russia:0,brent:0,tariff:35,freight:10},
+  redsea:{russia:10,brent:20,tariff:0,freight:120},
+  recession:{russia:15,brent:-20,tariff:20,freight:50},
+};
+function loadScenario(s){
+  const sc=SCENARIOS[s];
+  document.getElementById("sl-russia").value=sc.russia;
+  document.getElementById("sl-brent").value=Math.max(0,sc.brent);
+  document.getElementById("sl-tariff").value=sc.tariff;
+  document.getElementById("sl-freight").value=sc.freight;
+  document.querySelectorAll(".scenario-btn[id^='sb-']").forEach(b=>b.classList.remove("active-scen"));
+  const el=document.getElementById("sb-"+s); if(el) el.classList.add("active-scen");
+  runSim();
+}
+
+// ═══════════════════════ POLICY ═══════════════════════
+function renderPolicy(){
+  const progs=[
+    {name:"Energy Diversification",val:28,target:60,color:"var(--high)"},
+    {name:"FTA Utilization Rate",val:55,target:80,color:"var(--med)"},
+    {name:"Export Market Broadening",val:42,target:70,color:"var(--med)"},
+    {name:"PLI Scheme Uptake",val:68,target:90,color:"var(--low)"},
+    {name:"Strategic Reserve Build",val:20,target:90,color:"var(--crit)"},
+  ];
+  document.getElementById("policy-progress").innerHTML = progs.map(p=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+        <span style="font-size:11px;color:var(--text)">${p.name}</span>
+        <span style="font-family:var(--mono);font-size:10px;color:${p.color}">${p.val}% / ${p.target}%</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill" style="width:${p.val}%;background:${p.color}"></div>
+        <div style="position:absolute;left:${p.target-1}%;top:0;bottom:0;width:2px;background:var(--accent);opacity:.5"></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:8px;color:var(--text-dim);margin-top:2px">Target: ${p.target}% · Gap: ${p.target-p.val}pts</div>
+    </div>`).join("");
+
+  const kpis=[
+    {lbl:"Time to Policy Response",val:"14d avg",color:"var(--med)"},
+    {lbl:"Logistics Cost (% GDP)",val:"8.2%",color:"var(--high)"},
+    {lbl:"Risk Mitigation Score",val:"54/100",color:"var(--med)"},
+    {lbl:"MSME Risk Alerts Issued",val:"142",color:"var(--accent)"},
+    {lbl:"Sector Recovery Speed",val:"SLOW",color:"var(--crit)"},
+    {lbl:"FTA Negotiations Active",val:"6",color:"var(--low)"},
+  ];
+  document.getElementById("policy-kpis").innerHTML = kpis.map(k=>`
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:11px;color:var(--text-mid)">${k.lbl}</span>
+      <span style="font-family:var(--mono);font-size:12px;font-weight:700;color:${k.color}">${k.val}</span>
+    </div>`).join("");
+
+  const recs=[
+    {icon:"💰",txt:"Expand PLI scheme for pharma & textiles: ₹15,000 Cr top-up",pri:"CRITICAL",tl:"Q1 2026"},
+    {icon:"🏦",txt:"EXIM Bank emergency credit line: $2B for export diversification",pri:"CRITICAL",tl:"30 days"},
+    {icon:"⚡",txt:"Fast-track IEA strategic partnership for energy credibility signal",pri:"HIGH",tl:"45 days"},
+    {icon:"🌐",txt:"Activate India-GCC FTA energy diversification clause",pri:"HIGH",tl:"Q2 2026"},
+    {icon:"🔄",txt:"Increase UAE Murban spot purchases by 20 kbd immediately",pri:"HIGH",tl:"Immediate"},
+    {icon:"📊",txt:"Deploy NTERG geopolitical risk monitoring (this platform)",pri:"LOW",tl:"Active"},
+  ];
+  const bc={CRITICAL:"crit",HIGH:"high",MEDIUM:"med",LOW:"low"};
+  document.getElementById("policy-recs").innerHTML = recs.map(r=>`
+    <div style="display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);align-items:flex-start">
+      <span style="font-size:16px">${r.icon}</span>
+      <div style="flex:1"><div style="font-size:11px;color:var(--text);line-height:1.4">${r.txt}</div>
+      <div style="font-family:var(--mono);font-size:8px;color:var(--text-dim);margin-top:2px">TL: ${r.tl}</div></div>
+      <span class="badge ${bc[r.pri]}">${r.pri}</span>
+    </div>`).join("");
+
+  const playbooks=[
+    {cat:"Energy Shocks",icon:"⛽",items:["Russia cut →IEA buffer","Brent spike → SPR release","Gulf disruption → Middle East pivot"]},
+    {cat:"Tariff Shocks",icon:"⚡",items:["US Section 301 → WTO dispute","Sector tariff → PLI activation","Multi-tariff → FTA acceleration"]},
+    {cat:"Logistics",icon:"🚢",items:["Red Sea → Cape routing","Port congestion → inventory surge","Freight spike → PLI freight subsidy"]},
+    {cat:"Currency Stress",icon:"💱",items:["Rupee fall → RBI forex ops","Capital flight → bond market stabilisation","Crypto surge → CBDC pilot"]},
+  ];
+  document.getElementById("playbook-lib").innerHTML = playbooks.map(p=>`
+    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:10px;margin-bottom:7px">
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px">
+        <span>${p.icon}</span>
+        <span style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--accent)">${p.cat}</span>
+      </div>
+      ${p.items.map(i=>`<div style="font-size:10px;color:var(--text-dim);padding:2px 0">→ ${i}</div>`).join("")}
+    </div>`).join("");
+
+  const timeline=[
+    {date:"Feb 2026",action:"NTERG deployed · FTA-EU activated",status:"DONE"},
+    {date:"Mar 2026",action:"EXIM credit line sanctioned · UAE crude talks",status:"ACTIVE"},
+    {date:"Apr 2026",action:"India-UK FTA services breakthrough expected",status:"PENDING"},
+    {date:"Q2 2026",action:"PLI top-up disbursement · GCC FTA round",status:"PLANNED"},
+    {date:"Q3 2026",action:"SPR expansion to 30 days cover",status:"PLANNED"},
+    {date:"2027",action:"Energy diversification target: Russia < 25%",status:"TARGET"},
+  ];
+  const sc={DONE:"var(--low)",ACTIVE:"var(--accent)",PENDING:"var(--med)",PLANNED:"var(--text-dim)",TARGET:"var(--gold)"};
+  document.getElementById("policy-timeline").innerHTML = `<div style="display:flex;gap:0;overflow-x:auto">
+    ${timeline.map((t,i)=>`
+    <div style="flex-shrink:0;min-width:160px;padding:0 12px;position:relative">
+      <div style="width:10px;height:10px;border-radius:50%;background:${sc[t.status]};margin-bottom:6px;box-shadow:0 0 6px ${sc[t.status]}"></div>
+      ${i<timeline.length-1?`<div style="position:absolute;top:4px;left:22px;right:0;height:2px;background:var(--border)"></div>`:""}
+      <div style="font-family:var(--mono);font-size:9px;color:${sc[t.status]};margin-bottom:3px">${t.date}</div>
+      <div style="font-size:10px;color:var(--text-mid);line-height:1.4">${t.action}</div>
+      <span class="badge" style="margin-top:4px;border-color:${sc[t.status]};color:${sc[t.status]};background:${sc[t.status]}22">${t.status}</span>
+    </div>`).join("")}
+  </div>`;
+}
+
+// ═══════════════════════ MSME ═══════════════════════
+function renderMSME(){
+  const msmeA=[
+    {sector:"Textiles",risk:"HIGH",msg:"25-32% US tariff. Redirect to EU FTA lanes.",color:"var(--high)"},
+    {sector:"Pharma",risk:"CRITICAL",msg:"Section 301 review. EXIM support available.",color:"var(--crit)"},
+    {sector:"Gems",risk:"HIGH",msg:"US customs delays. Consider Middle East pivot.",color:"var(--high)"},
+    {sector:"Seafood",risk:"MEDIUM",msg:"FDA scrutiny. Japanese & SE Asian markets open.",color:"var(--med)"},
+    {sector:"Engineering",risk:"MEDIUM",msg:"EU FTA opportunity. File PLI claims.",color:"var(--med)"},
+    {sector:"Leather",risk:"LOW",msg:"Stable. EU demand rising post-FTA.",color:"var(--low)"},
+  ];
+  document.getElementById("msme-alerts").innerHTML = msmeA.map(a=>`
+    <div style="background:var(--bg3);border:1px solid var(--border);border-left:3px solid ${a.color};border-radius:7px;padding:10px">
+      <div style="font-family:var(--display);font-size:14px;font-weight:700;color:#fff;margin-bottom:3px">${a.sector}</div>
+      <span class="badge ${a.risk==="CRITICAL"?"crit":a.risk==="HIGH"?"high":a.risk==="MEDIUM"?"med":"low"}" style="margin-bottom:5px">${a.risk}</span>
+      <div style="font-size:10px;color:var(--text-mid);margin-top:4px">${a.msg}</div>
+    </div>`).join("");
+
+  const mkts=[
+    {flag:"🇩🇪",name:"Germany",opp:"Textiles, Pharma",note:"0% tariff via EU FTA"},
+    {flag:"🇯🇵",name:"Japan",opp:"Seafood, Gems",note:"4.2% tariff · CEPA under review"},
+    {flag:"🇸🇬",name:"Singapore",opp:"Engineering, IT",note:"0% via CECA"},
+    {flag:"🇸🇦",name:"Saudi Arabia",opp:"All sectors",note:"5% · $900B Vision 2030"},
+    {flag:"🇦🇺",name:"Australia",opp:"Pharma, Textiles",note:"0% via ECTA"},
+  ];
+  document.getElementById("msme-markets").innerHTML = mkts.map(m=>`
+    <div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:18px">${m.flag}</span>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--text)">${m.name} — <span style="color:var(--accent)">${m.opp}</span></div>
+        <div style="font-size:9px;color:var(--text-dim);margin-top:2px">${m.note}</div>
+      </div>
+    </div>`).join("");
+
+  checkSubsidy();
+
+  const compl=[
+    {icon:"📋",txt:"EU CBAM carbon border mechanism: textile exporters must file Q1 2026",urgent:true},
+    {icon:"🔐",txt:"US FDA prior notice: 24h for food/pharma shipments",urgent:true},
+    {icon:"📦",txt:"EU Digital Product Passport: garments from Jan 2027",urgent:false},
+    {icon:"💳",txt:"PLI claim filing window: March 31, 2026 deadline",urgent:true},
+  ];
+  document.getElementById("compliance-updates").innerHTML = compl.map(c=>`
+    <div style="display:flex;gap:7px;padding:7px 0;border-bottom:1px solid var(--border);align-items:flex-start">
+      <span>${c.icon}</span>
+      <div style="flex:1;font-size:10px;color:${c.urgent?"var(--text)":"var(--text-mid)"};line-height:1.4">${c.txt}</div>
+      ${c.urgent?`<span class="badge high">URGENT</span>`:""}
+    </div>`).join("");
+}
+
+function checkSubsidy(){
+  const s=document.getElementById("msme-sector").value;
+  const schemes={
+    "Textiles":["PLI for Man-Made Fibres: ₹10,683 Cr","TUFS (Technology Upgradation Fund)","Remission of Duties on Exported Products (RoDEP)"],
+    "Pharmaceuticals":["PLI Pharma: ₹15,000 Cr for API/KSM","PCI credit support for MSME pharma","EXIM Bank Pharma Export Credit"],
+    "Gems & Jewellery":["Gold monetisation scheme","SEEPZ special export zone benefits","GeM export facilitation portal"],
+    "Engineering":["PLI Auto Components","EEPC Export Award","Merchandise Exports from India Scheme (MEIS) replacement"],
+    "Seafood":["MPEDA marine export support","NFS cold chain infrastructure grant","Blue Economy FDF Fund"],
+  };
+  const list=schemes[s]||[];
+  document.getElementById("subsidy-results").innerHTML = `
+    <div style="font-family:var(--mono);font-size:9px;color:var(--low);margin-bottom:8px">✓ ${list.length} SCHEMES AVAILABLE FOR ${s.toUpperCase()}</div>
+    ${list.map(l=>`<div style="display:flex;gap:6px;padding:6px 0;border-bottom:1px solid var(--border);font-size:10px;color:var(--text)"><span style="color:var(--low)">▸</span>${l}</div>`).join("")}`;
+}
+
+// ═══════════════════════ DATA PAGE ═══════════════════════
+function renderData(){
+  const sources=[
+    {stream:"Oil Import Data",src:"PPAC / Petroleum Ministry",freq:"Monthly",cov:"100% crude imports",rel:"HIGH"},
+    {stream:"Trade Statistics",src:"DGCI&S / Commerce Ministry",freq:"Monthly",cov:"HS6 level detail",rel:"HIGH"},
+    {stream:"Sanctions Watch",src:"OFAC / EU OJ / UN SC",freq:"Real-time",cov:"Global SDN lists",rel:"HIGH"},
+    {stream:"Freight & Shipping",src:"Baltic Exchange / Clarksons",freq:"Daily",cov:"23 major routes",rel:"MEDIUM"},
+    {stream:"FTA Tariff Schedules",src:"WTO Tariff Download Facility",freq:"Annual",cov:"165 countries",rel:"HIGH"},
+    {stream:"Geopolitical Risk",src:"Oxford Analytica / EIU",freq:"Weekly",cov:"Global country risk",rel:"MEDIUM"},
+    {stream:"Energy Security",src:"IEA / BP Statistical Review",freq:"Annual",cov:"Global energy mix",rel:"HIGH"},
+    {stream:"MSME Sector Data",src:"MSME Ministry / Udyam Portal",freq:"Quarterly",cov:"63M+ enterprises",rel:"MEDIUM"},
+  ];
+  const bc={HIGH:"low",MEDIUM:"med",LOW:"high"};
+  document.getElementById("data-sources").innerHTML = sources.map(s=>`<tr>
+    <td style="font-weight:600;color:var(--accent)">${s.stream}</td>
+    <td>${s.src}</td><td style="font-family:var(--mono)">${s.freq}</td><td>${s.cov}</td>
+    <td><span class="badge ${bc[s.rel]}">${s.rel}</span></td>
+  </tr>`).join("");
+
+  document.getElementById("index-method").innerHTML = `
+    <b style="color:var(--accent)">National Risk Index (0–100)</b><br>
+    Weighted composite: Energy Dependency (30%) + Tariff Exposure (25%) + Supply Chain Stress (20%) + Geopolitical Signals (15%) + Trade Balance (10%)<br><br>
+    <b style="color:var(--accent)">Herfindahl-Hirschman Index (HHI)</b><br>
+    HHI = Σ(market share_i²) for all import sources. Range: 0 (perfectly diverse) to 1 (monopoly). Warning threshold: HHI > 0.25<br><br>
+    <b style="color:var(--accent)">Replaceability Index</b><br>
+    Score = f(available alternatives, price premium, contract maturity, political risk of substitutes). Higher = easier to replace.<br><br>
+    <b style="color:var(--accent)">Tariff Vulnerability Index</b><br>
+    Sector score × export value weight × tariff probability × supply chain substitutability (inverse).`;
+
+  document.getElementById("assumptions").innerHTML = `
+    <b style="color:var(--med)">Key Assumptions</b><br>
+    • Russia crude discount maintained at $10–15/bbl below Brent unless sanctioned<br>
+    • EU-India FTA implementation proceeds without political disruption<br>
+    • USD/INR exchange rate assumed stable at ₹84–86<br>
+    • US tariff threat quantified at proposal stage (not yet implemented)<br><br>
+    <b style="color:var(--high)">Limitations</b><br>
+    • Real-time signal latency: some feeds updated with 24-48h lag<br>
+    • Scenario outputs are indicative — not RBI/IMF certified forecasts<br>
+    • MSME sector data based on Udyam portal registrations (may undercount informal sector)<br>
+    • Geopolitical signal confidence intervals not shown in current UI version`;
+}
+
+// ═══════════════════════ ADMIN ═══════════════════════
+function renderAdmin(){
+  const levels=[
+    {role:"Policymaker (Secretary)",access:"Full Read+Write",modules:"All",badge:"crit"},
+    {role:"Ministry Analyst",access:"Read + Scenario",modules:"All except Admin",badge:"high"},
+    {role:"Export Body (FIEO)",access:"Export Intelligence only",modules:"Exports, MSME",badge:"med"},
+    {role:"Public Dashboard",access:"Read-only summary",modules:"Home, Alerts (filtered)",badge:"low"},
+  ];
+  document.getElementById("access-levels").innerHTML = levels.map(l=>`
+    <div style="padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+        <span style="font-size:11px;font-weight:600;color:var(--text)">${l.role}</span>
+        <span class="badge ${l.badge}">${l.access}</span>
+      </div>
+      <div style="font-size:9px;color:var(--text-dim)">Modules: ${l.modules}</div>
+    </div>`).join("");
+
+  document.getElementById("sys-config").innerHTML = [
+    {key:"Risk Threshold (CRITICAL)",val:"Score ≥ 75"},
+    {key:"Alert Refresh Rate",val:"18 seconds"},
+    {key:"Rating Update Interval",val:"8 seconds"},
+    {key:"AI Briefing Model",val:"claude-sonnet-4"},
+    {key:"Data Retention",val:"24 months"},
+    {key:"Encryption",val:"AES-256 TLS 1.3"},
+  ].map(c=>`
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:10px;color:var(--text-dim)">${c.key}</span>
+      <span style="font-family:var(--mono);font-size:10px;color:var(--accent)">${c.val}</span>
+    </div>`).join("");
+
+  document.getElementById("sys-health").innerHTML = [
+    {metric:"API Uptime",val:"99.8%",color:"var(--low)"},
+    {metric:"Data Feed Health",val:"7/8 live",color:"var(--low)"},
+    {metric:"Alert Latency",val:"<2s",color:"var(--low)"},
+    {metric:"AI Response Time",val:"~3.2s",color:"var(--med)"},
+    {metric:"Active Sessions",val:"14",color:"var(--accent)"},
+  ].map(h=>`
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:10px;color:var(--text-mid)">${h.metric}</span>
+      <span style="font-family:var(--mono);font-size:12px;font-weight:700;color:${h.color}">${h.val}</span>
+    </div>`).join("");
+
+  const log=[
+    {ts:"2026-02-23 14:32:11",user:"Secy.Commerce",action:"Viewed Russia scenario",module:"Scenario Sim",status:"OK"},
+    {ts:"2026-02-23 14:28:04",user:"FIEO.Analyst",action:"Exported sector report",module:"Export Intel",status:"OK"},
+    {ts:"2026-02-23 14:21:55",user:"System",action:"New alert injected",module:"Geo Alerts",status:"AUTO"},
+    {ts:"2026-02-23 14:15:30",user:"DPIIT.Officer",action:"Policy playbook accessed",module:"Policy Response",status:"OK"},
+    {ts:"2026-02-23 13:58:10",user:"System",action:"AI briefing generated",module:"AI Engine",status:"OK"},
+  ];
+  document.getElementById("admin-log").innerHTML = log.map(l=>`<tr>
+    <td style="font-family:var(--mono);font-size:9px;color:var(--text-dim)">${l.ts}</td>
+    <td style="font-family:var(--mono);font-size:9px;color:var(--accent)">${l.user}</td>
+    <td>${l.action}</td><td style="color:var(--text-mid)">${l.module}</td>
+    <td><span class="badge low">${l.status}</span></td>
+  </tr>`).join("");
+}
+
+// ═══════════════════════ LIVE SIGNALS ═══════════════════════
+function injectSignal(){
+  const tmpl = LIVE_POOL[Math.floor(Math.random()*LIVE_POOL.length)];
+  const ns = {...tmpl,id:++sigCounter,ts:new Date(),trend:"up"};
+  ALERTS.unshift(ns);
+  if(ALERTS.length>25) ALERTS.pop();
+  buildTicker();
+  updateGauge();
+  if(currentPage==="alerts") renderAlerts();
+
+  const bc={CRITICAL:"#ef4444",HIGH:"#f97316",MEDIUM:"#eab308",LOW:"#22c55e"};
+  const color=bc[ns.sev]||"#64748b";
+  const toast=document.getElementById("toast");
+  const box=document.getElementById("toast-box");
+  box.style.borderColor=color;
+  box.style.boxShadow=`0 0 20px ${color}44`;
+  document.getElementById("toast-lbl").textContent=`LIVE — ${ns.sev}`;
+  document.getElementById("toast-lbl").style.color=color;
+  document.getElementById("toast-msg").textContent=ns.msg;
+  document.querySelectorAll("#toast-dot span").forEach(s=>s.style.background=color);
+  toast.classList.add("show");
+  toast.style.animation="none";void toast.offsetWidth;toast.style.animation="slideRight .4s ease";
+  setTimeout(()=>toast.classList.remove("show"),5000);
+}
+setInterval(injectSignal,18000);
+
+// ═══════════════════════ PARTNER RATINGS ═══════════════════════
+function updateRatings(){
+  PARTNERS.forEach(p=>{
+    const prev=partnerRatings[p.name]||p.rating;
+    const next=Math.max(5,Math.min(99,Math.round(prev+(Math.random()-.5)*5)));
+    partnerRatings[p.name]=next;
+    const el=document.getElementById("pr-"+p.name);
+    if(el){el.textContent=next;el.style.animation="none";void el.offsetWidth;el.style.animation="countAnim .4s ease"}
+  });
+  updateGauge();
+}
+setInterval(updateRatings,8000);
+
+// ═══════════════════════ AI ═══════════════════════
+function openAI(){
+  document.getElementById("ai-modal").classList.add("open");
+  document.getElementById("ai-out").style.display="none";
+  document.getElementById("ai-load").style.display="block";
+  document.getElementById("ai-time").textContent="Powered by Claude · "+new Date().toLocaleTimeString("en-IN",{hour12:false})+" IST";
+  const msgs=["Analyzing "+ALERTS.length+" risk signals…","Cross-referencing energy matrix…","Generating partner assessments…","Compiling recommendations…"];
+  let mi=0; const iv=setInterval(()=>{document.getElementById("ai-load-sub").textContent=msgs[mi++%msgs.length]},1300);
+
+  const sigSum=ALERTS.slice(0,8).map(a=>`[${a.type}/${a.sev}] ${a.src}—${a.sector}: ${a.msg}`).join("\n");
+  const partSum=PARTNERS.map(p=>`${p.name}: ${p.status}, Live Rating ${partnerRatings[p.name]||p.rating}/100`).join("; ");
+  const scenarioCtx = currentPage==="scenario" ? `Active scenario: Russia cut ${document.getElementById("sl-russia")?.value||0}%, US tariff +${document.getElementById("sl-tariff")?.value||0}%` : "";
+
+  fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    model:"claude-sonnet-4-20250514",max_tokens:1000,
+    system:`You are a senior geopolitical trade analyst at the National Trade & Energy Risk Grid (NTERG), Government of India's Ministry of Commerce.
+
+Structure your classified intelligence briefing EXACTLY as:
+
+THREAT ASSESSMENT
+[3 sentences on most critical active threats to India's trade & energy security]
+
+IMMEDIATE ACTIONS — NEXT 30 DAYS
+• [Action 1 with specific metric/target]
+• [Action 2 with specific metric/target]
+• [Action 3 with specific metric/target]
+• [Action 4 with specific metric/target]
+
+STRATEGIC MULTI-ALIGNMENT ADVISORY
+[2 sentences on balancing US/EU/Russia/China dependencies]
+
+30-90 DAY PREDICTIVE OUTLOOK
+[2-3 sentences: most likely scenario and probability]
+
+POLICY RECOMMENDATION PRIORITY
+[1-2 sentences on single most important action India must take now]
+
+Use government intelligence briefing style. Be specific with data. Reference real figures.`,
+    messages:[{role:"user",content:`Analyze NTERG live data:\n\nSIGNALS:\n${sigSum}\n\nPARTNER STATUS: ${partSum}\n${scenarioCtx}\n\nCONTEXT: India crude from Russia=38% ($63.84B), merch deficit=$34.68B Jan'26, US tariffs on $13.2B exports, EU-India FTA active (€180B), India-Russia bilateral $68.7B.`}]
+  })})
+  .then(r=>r.json()).then(d=>{
+    clearInterval(iv);
+    const txt=d.content?.[0]?.text||"No analysis.";
+    document.getElementById("ai-load").style.display="none";
+    const out=document.getElementById("ai-out");
+    out.style.display="block";out.textContent="";
+    let i=0; const t=setInterval(()=>{out.textContent+=txt[i++];if(i>=txt.length)clearInterval(t)},10);
+  }).catch(()=>{
+    clearInterval(iv);
+    document.getElementById("ai-load").style.display="none";
+    const out=document.getElementById("ai-out");
+    out.style.display="block";out.style.color="var(--crit)";
+    out.textContent="⚠ CONNECTION ERROR\n\nCould not reach AI engine. Check network & API access.";
+  });
+}
+function closeAI(){document.getElementById("ai-modal").classList.remove("open")}
+document.getElementById("ai-modal").addEventListener("click",function(e){if(e.target===this)closeAI()});
+
+// ═══════════════════════ INIT ═══════════════════════
+updateGauge();
+buildTicker();
+renderHome();
+renderRisk();
+renderEnergy();
+renderExport();
+renderAlerts();
+renderPolicy();
+renderMSME();
+setInterval(()=>{if(currentPage==="home")updateGauge();},10000);
+</script>
+</body>
+</html>
